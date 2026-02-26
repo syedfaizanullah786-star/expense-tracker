@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Monthly Expense Tracker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4CAF50">
+</head>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+<body>
+
+<div class="container">
+    <h1>Monthly Expense Tracker</h1>
+
+    <!-- Month -->
+    <section class="section">
+        <h2>Select Month</h2>
+        <input type="month" id="selected-month">
+    </section>
+
+    <!-- Add Transaction -->
+    <section class="section">
+        <h2>Add Transaction</h2>
+        <input type="date" id="manual-date">
+        <input type="text" id="manual-desc" placeholder="Description">
+        <input type="number" id="manual-amount" placeholder="Amount">
+        <select id="manual-category">
+            <option value="">Select Category</option>
+            <option value="Grocery">Grocery</option>
+            <option value="Meat">Meat</option>
+            <option value="Vegetable">Vegetable</option>
+            <option value="Fruits">Fruits</option>
+            <option value="Cylinder">Cylinder</option>
+            <option value="School Fees">School Fees</option>
+            <option value="Electricity Bill">Electricity Bill</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Others">Others</option>
+        </select>
+        <button onclick="addManualTransaction()">Add</button>
+    </section>
+
+    <!-- Budget -->
+    <section class="section">
+        <h2>Set Monthly Budgets</h2>
+        <div id="budget-inputs"></div>
+        <button onclick="saveBudgets()">Save Budgets</button>
+    </section>
+
+    <!-- Table -->
+    <section class="table-container">
+        <h2>Transactions</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Amount (₹)</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="transaction-list"></tbody>
+        </table>
+    </section>
+
+    <!-- Summary -->
+    <section class="summary">
+        <h2>Summary</h2>
+        <p>Total Expenses: ₹<span id="total-expenses">0</span></p>
+        <div id="budget-summary"></div>
+        <canvas id="pie-chart"></canvas>
+    </section>
+
+    <button onclick="clearAll()">Clear All</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
