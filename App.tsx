@@ -1,31 +1,61 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
-import { getDatabase } from './src/database/migrations';
+import React, { useEffect, useState, Component, ReactNode } from 'react';
+import { View, Text, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
 
-export default function App() {
-  const [ready, setReady] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+// Error boundary to catch JS errors and display them instead of crashing
+class ErrorBoundary extends Component<
+  { children: ReactNode },
+  { error: string | null }
+> {
+  state = { error: null };
+  componentDidCatch(error: Error) {
+    this.setState({ error: error.message + '\n' + error.stack });
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <ScrollView contentContainerStyle={styles.container}>
+          <Text style={styles.errorTitle}>JS Error</Text>
+          <Text style={styles.error}>{this.state.error}</Text>
+        </ScrollView>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function AppContent() {
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
-    getDatabase()
-      .then(() => setReady(true))
-      .catch((e) => setError(String(e)));
+    (async () => {
+      try {
+        const { getDatabase } = await import('./src/database/migrations');
+        await getDatabase();
+        setStatus('ready');
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message + '\n' + e.stack : String(e);
+        setErrorMsg(msg);
+        setStatus('error');
+      }
+    })();
   }, []);
 
-  if (error) {
+  if (status === 'loading') {
     return (
       <View style={styles.container}>
-        <Text style={styles.error}>DB Error: {error}</Text>
+        <ActivityIndicator size="large" color="#fff" />
+        <Text style={styles.label}>Initialising database…</Text>
       </View>
     );
   }
 
-  if (!ready) {
+  if (status === 'error') {
     return (
-      <View style={styles.container}>
-        <ActivityIndicator size="large" color="#1B5E20" />
-        <Text style={styles.label}>Loading RupeeSense…</Text>
-      </View>
+      <ScrollView contentContainerStyle={styles.container}>
+        <Text style={styles.errorTitle}>Startup Error</Text>
+        <Text style={styles.error}>{errorMsg}</Text>
+      </ScrollView>
     );
   }
 
@@ -35,6 +65,14 @@ export default function App() {
       <Text style={styles.subtitle}>Database ready ✓</Text>
       <Text style={styles.note}>Scaffold running — screens coming next.</Text>
     </View>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <AppContent />
+    </ErrorBoundary>
   );
 }
 
@@ -67,9 +105,16 @@ const styles = StyleSheet.create({
     color: '#A5D6A7',
     fontSize: 16,
   },
+  errorTitle: {
+    color: '#EF9A9A',
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 12,
+  },
   error: {
     color: '#EF9A9A',
-    fontSize: 14,
-    textAlign: 'center',
+    fontSize: 11,
+    fontFamily: 'monospace',
+    textAlign: 'left',
   },
 });
