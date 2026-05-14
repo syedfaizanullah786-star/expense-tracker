@@ -1,0 +1,38 @@
+{
+  "cli": {
+    "version": ">= 5.0.0"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "production": {
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "ADMOB_APP_ID": "ca-app-pub-XXXXXXXXXXXXXXXX~XXXXXXXXXX",
+        "ADMOB_BANNER_ID": "ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX",
+        "ADMOB_INTERSTITIAL_ID": "ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "serviceAccountKeyPath": "./play-store-service-account.json",
+        "track": "internal"
+      }
+    }
+  }
+}
